@@ -26,10 +26,10 @@ cv.onRuntimeInitialized = async () => {
   const samplesDir = path.join(__dirname, 'public/samples');
 
   // Load Templates
-  const bdhscTemplate = PRESET_TEMPLATES.find(p => p.id === 'bd_hsc_omr_v1')?.template || PRESET_TEMPLATES[0].template;
+  const bdhscTemplate = PRESET_TEMPLATES.find(p => p.id === 'bangladesh_board_hsc')?.template || PRESET_TEMPLATES[1].template;
   const bdhscBubbles = parseTemplate(bdhscTemplate).bubbles;
 
-  const sample6Template = PRESET_TEMPLATES.find(p => p.id === 'omr_sample6_roll')?.template || PRESET_TEMPLATES[1].template;
+  const sample6Template = PRESET_TEMPLATES.find(p => p.id === 'sample6_roll')?.template || PRESET_TEMPLATES[PRESET_TEMPLATES.length - 1].template;
   const sample6Bubbles = parseTemplate(sample6Template).bubbles;
 
   const testCases = [

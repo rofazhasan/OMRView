@@ -110,12 +110,18 @@ export function BatchProcessor({
               const isMulti = currentScan.responses[b.label]?.length > 1;
               ctx.strokeStyle = isMulti ? '#ef4444' : '#10b981';
               ctx.lineWidth = 3;
-              ctx.fillStyle = isMulti ? 'rgba(239, 68, 68, 0.22)' : 'rgba(16, 185, 129, 0.22)';
+              ctx.fillStyle = isMulti ? 'rgba(239, 68, 68, 0.24)' : 'rgba(16, 185, 129, 0.22)';
+              ctx.fillRect(b.rect.x, b.rect.y, b.rect.width, b.rect.height);
+              ctx.strokeRect(b.rect.x, b.rect.y, b.rect.width, b.rect.height);
+            } else if (b.isAmbiguous || b.isErasureAnomaly) {
+              ctx.strokeStyle = '#f59e0b';
+              ctx.lineWidth = 2.5;
+              ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
               ctx.fillRect(b.rect.x, b.rect.y, b.rect.width, b.rect.height);
               ctx.strokeRect(b.rect.x, b.rect.y, b.rect.width, b.rect.height);
             } else {
-              ctx.strokeStyle = 'rgba(59, 130, 246, 0.35)';
-              ctx.lineWidth = 1.5;
+              ctx.strokeStyle = 'rgba(59, 130, 246, 0.30)';
+              ctx.lineWidth = 1.2;
               ctx.strokeRect(b.rect.x, b.rect.y, b.rect.width, b.rect.height);
             }
             ctx.restore();
@@ -721,9 +727,55 @@ export function BatchProcessor({
                   </button>
                 </>
               )}
-              <span className="preview-badge">OpenCV 4.12 WASM Active</span>
+              <span className="preview-badge">OMR v3 Engine Active</span>
             </div>
           </div>
+
+          {!isCameraActive && activePreviewSheetId && scanResults[activePreviewSheetId]?.qualityMetrics && (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '8px',
+                padding: '8px 14px',
+                borderBottom: '1px solid var(--border-color)',
+                background: 'rgba(15, 23, 42, 0.45)',
+                fontSize: '11px',
+                alignItems: 'center',
+              }}
+            >
+              <span className="status-pill success" style={{ fontSize: '11px' }}>
+                Confidence: {Math.round((scanResults[activePreviewSheetId].qualityMetrics!.averageConfidence || 0) * 100)}%
+              </span>
+              <span
+                className={`status-pill ${scanResults[activePreviewSheetId].qualityMetrics!.isBlurry ? 'warning' : 'success'}`}
+                style={{ fontSize: '11px' }}
+              >
+                Sharpness: {scanResults[activePreviewSheetId].qualityMetrics!.sharpnessScore}/100
+                {scanResults[activePreviewSheetId].qualityMetrics!.isBlurry ? ' (Deconvolved)' : ''}
+              </span>
+              <span className="preview-badge" style={{ fontSize: '10px' }}>
+                Align: {scanResults[activePreviewSheetId].qualityMetrics!.alignmentMethod}
+              </span>
+              {scanResults[activePreviewSheetId].concatenatedResponses?.Registration && (
+                <span className="preview-badge" style={{ fontSize: '10px' }}>
+                  Reg: {scanResults[activePreviewSheetId].concatenatedResponses.Registration}
+                </span>
+              )}
+              {scanResults[activePreviewSheetId].concatenatedResponses?.Set && (
+                <span className="preview-badge" style={{ fontSize: '10px' }}>
+                  Set: {scanResults[activePreviewSheetId].concatenatedResponses.Set}
+                </span>
+              )}
+              {(scanResults[activePreviewSheetId].qualityMetrics!.multiMarkCount > 0 ||
+                scanResults[activePreviewSheetId].qualityMetrics!.ambiguousBubbleCount > 0) && (
+                <span className="status-pill warning" style={{ fontSize: '11px' }}>
+                  Multi: {scanResults[activePreviewSheetId].qualityMetrics!.multiMarkCount} • Ambiguous:{' '}
+                  {scanResults[activePreviewSheetId].qualityMetrics!.ambiguousBubbleCount}
+                </span>
+              )}
+            </div>
+          )}
 
           <div className={`canvas-viewport ${isCameraActive ? 'camera-mode-active' : ''}`}>
             <video 

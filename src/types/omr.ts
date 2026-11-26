@@ -43,12 +43,40 @@ export interface BubblePoint {
   section?: string;
 }
 
+export interface NeuralClassification {
+  pEmpty: number;
+  pErased: number;
+  pFilled: number;
+  predictedClass: 'EMPTY' | 'ERASED' | 'FILLED';
+  embeddingEnergy: number;
+}
+
 export interface BubbleDetectionResult extends BubblePoint {
   meanVal: number;
   confidence: number;
   isMarked: boolean;
   rect: { x: number; y: number; width: number; height: number };
   fillRatio?: number;
+  opticalDensity?: number;
+  localBg?: number;
+  patchStdDev?: number;
+  posteriorFilled?: number;
+  posteriorErased?: number;
+  isErasureAnomaly?: boolean;
+  isAmbiguous?: boolean;
+  neuralPrediction?: NeuralClassification;
+}
+
+export interface ScanQualityMetrics {
+  sharpnessScore: number; // 0..100
+  isBlurry: boolean;
+  dynamicRange: number;
+  averageConfidence: number;
+  alignmentMethod: 'FIDUCIAL_4PT' | 'FIDUCIAL_3PT_AFFINE' | 'PAGE_CONTOUR' | 'DIRECT_PASS' | 'DIRECT_SCALE';
+  colorDropoutChannel: 'NONE' | 'RED_MAGENTA_DROPOUT' | 'LUMINANCE';
+  ambiguousBubbleCount: number;
+  multiMarkCount: number;
+  erasureCount: number;
 }
 
 export interface StateMachineAuditReport {
@@ -81,6 +109,7 @@ export interface ScanProcessingResult {
   warpedImageCanvas?: HTMLCanvasElement;
   enhancedImageCanvas?: HTMLCanvasElement;
   stateMachineAudit?: StateMachineAuditReport;
+  qualityMetrics?: ScanQualityMetrics;
 }
 
 export interface MarkingScheme {

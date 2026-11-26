@@ -20,6 +20,7 @@ import type {
 } from './types/omr';
 import { parseTemplate } from './core/templateParser';
 import { AnalyticsEngine } from './core/analyticsEngine';
+import { loadOpenCV } from './core/opencvLoader';
 import { PRESET_TEMPLATES } from './data/presetTemplates';
 
 import { BatchProcessor } from './components/BatchProcessor';
@@ -77,16 +78,26 @@ export function App() {
   // Scorecard modal state
   const [printingScoreCard, setPrintingScoreCard] = useState<StudentScoreCard | null>(null);
 
-  // Check OpenCV.js availability
+  // Bulletproof OpenCV.js WASM initialization (unwraps Emscripten Promise/Thenable cleanly)
   useEffect(() => {
-    const checkCv = setInterval(() => {
-      if ((window as any).cv && typeof (window as any).cv.Mat === 'function') {
-        setCvReady(true);
-        setStatus('OpenCV 4.12 WASM Engine Ready');
-        clearInterval(checkCv);
-      }
-    }, 400);
-    return () => clearInterval(checkCv);
+    let cancelled = false;
+    setStatus('Loading OpenCV 4.12 WASM Vision Engine...');
+    loadOpenCV(['/opencv.js'])
+      .then(() => {
+        if (!cancelled) {
+          setCvReady(true);
+          setStatus('OMR v3 Vision Engine Ready (OpenCV WASM)');
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error('OpenCV init failed:', err);
+          setStatus(`Vision Engine Error: ${err?.message || 'Reload page'}`);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Update psychometrics whenever scoreCards change
